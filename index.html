@@ -58,9 +58,13 @@
   try{if(sessionStorage.getItem(K))return go();}catch(e){return go();}
   var t0=Date.now(),last='';
   (function tick(){
-    var p=(screen.height>screen.width||innerHeight>innerWidth)?'p':'l';
+    // A side under 80px is a portal still sizing its iframe, not an orientation (layout.ts MIN_VIEWPORT):
+    // keep waiting, and if the cap runs out on it, stash NOTHING — the game measures and asks itself.
+    var ok=innerWidth>=80&&innerHeight>=80;
+    var p=(screen.height>screen.width||(ok&&innerHeight>innerWidth))?'p':'l';
     var sig=p+' '+innerWidth+'x'+innerHeight;
-    if(sig===last||Date.now()-t0>400){try{sessionStorage.setItem(K,p);}catch(e){}return go();}
+    if(Date.now()-t0>400){if(ok){try{sessionStorage.setItem(K,p);}catch(e){}}return go();}
+    if(ok&&sig===last){try{sessionStorage.setItem(K,p);}catch(e){}return go();}
     last=sig;setTimeout(tick,100);
   })();
 })();</script>
